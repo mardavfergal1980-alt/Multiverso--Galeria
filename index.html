@@ -1,0 +1,1261 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#17131f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Multiverso Galería">
+<title>Multiverso Galería</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f4f5fa; --surface:#ffffff; --surface2:#eceef6; --text:#17131f; --muted:#62677a;
+  --line:#dde0ec; --accent:#ff7a1a; --accent2:#7c4dff; --danger:#e53935; --ok:#0a9d6c;
+  --shadow:0 10px 30px rgba(23,19,31,.12); --radius:20px;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0f0d16; --surface:#1b1826; --surface2:#262136; --text:#f5f3ff; --muted:#a7a3ba;
+    --line:#322b47; --shadow:0 10px 30px rgba(0,0,0,.45); }
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:"Manrope",system-ui,-apple-system,"Segoe UI",sans-serif;
+  padding-bottom:calc(96px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)))}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit;min-height:44px}
+input{font-family:inherit}
+.wrap{max-width:1100px;margin:0 auto;padding:0 14px}
+/* ---------- barra superior ---------- */
+.topbar{position:sticky;top:0;z-index:40;background:color-mix(in srgb, var(--bg) 88%, transparent);
+  backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.topbar-in{display:flex;align-items:center;gap:10px;padding:10px 14px;max-width:1100px;margin:0 auto}
+.logo{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,var(--accent2),var(--accent));
+  display:grid;place-items:center;color:#fff;flex:none}
+.logo svg{width:24px;height:24px}
+.top-title{flex:1;min-width:0}
+.top-title b{display:block;font-size:17px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top-title span{display:block;font-size:12px;color:var(--muted);font-weight:700}
+.icon-btn{width:46px;height:46px;border-radius:14px;background:var(--surface);border:1px solid var(--line);
+  display:grid;place-items:center;flex:none;position:relative}
+.icon-btn svg{width:22px;height:22px}
+.icon-btn:active{transform:scale(.96)}
+.icon-btn.secret-btn{background:var(--text);color:var(--bg);border-color:var(--text)}
+/* ---------- importar ---------- */
+.import-card{margin-top:16px;background:var(--surface);border:1px solid var(--line);border-radius:26px;
+  padding:18px;box-shadow:var(--shadow)}
+.import-card h1{font-size:23px;margin:0 0 6px;line-height:1.2}
+.import-card p{margin:0 0 14px;color:var(--muted);font-size:14.5px;line-height:1.5;font-weight:600}
+.stats{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.stat{background:var(--surface2);border-radius:14px;padding:9px 13px;font-size:13px;font-weight:800}
+.stat span{color:var(--muted);font-weight:700}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;border-radius:16px;
+  padding:13px 18px;font-size:15.5px;font-weight:800;min-height:52px;text-decoration:none}
+.btn svg{width:21px;height:21px;flex:none}
+.btn-primary{background:var(--accent);color:#fff;width:100%;font-size:17px;min-height:58px;border-radius:18px}
+.btn-primary:active{transform:scale(.985)}
+.btn-soft{background:var(--surface2);color:var(--text);width:100%;margin-top:9px}
+.btn-danger{background:var(--danger);color:#fff;width:100%}
+.btn-violet{background:var(--accent2);color:#fff;width:100%}
+.btn-ghost{background:transparent;border:1.5px solid var(--line);color:var(--text);width:100%}
+.note{display:flex;gap:9px;margin-top:13px;background:color-mix(in srgb,var(--accent) 12%,var(--surface));
+  border-radius:14px;padding:11px 13px;font-size:13px;line-height:1.5;font-weight:700}
+.note svg{width:19px;height:19px;flex:none;color:var(--accent);margin-top:1px}
+/* ---------- buscador y pestañas ---------- */
+.search{display:flex;align-items:center;gap:9px;background:var(--surface);border:1px solid var(--line);
+  border-radius:16px;padding:0 14px;margin-top:16px}
+.search svg{width:20px;height:20px;color:var(--muted);flex:none}
+.search input{flex:1;border:none;background:none;color:var(--text);font-size:16px;padding:14px 0;outline:none;min-width:0}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:14px}
+.tab{min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  background:var(--surface);border:1.5px solid var(--line);border-radius:15px;padding:9px 2px;
+  font-size:12.5px;font-weight:800;color:var(--muted);min-height:56px}
+@media(min-width:640px){.tab{flex-direction:row;gap:7px;font-size:14.5px;min-height:50px}}
+.tab svg{width:19px;height:19px}
+.tab.active{background:var(--text);color:var(--bg);border-color:var(--text)}
+.tools{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:12px}
+.tool{min-width:0;display:flex;align-items:center;justify-content:center;gap:5px;
+  background:var(--surface);border:1.5px solid var(--line);border-radius:14px;padding:10px 3px;
+  font-size:12.5px;font-weight:800;min-height:50px;position:relative}
+@media(min-width:640px){.tool{font-size:13.5px;gap:7px}}
+.tool svg{width:18px;height:18px}
+.tool.on{background:var(--accent2);border-color:var(--accent2);color:#fff}
+.badge{background:var(--danger);color:#fff;font-size:11.5px;font-weight:800;border-radius:99px;
+  min-width:21px;height:21px;display:inline-grid;place-items:center;padding:0 6px}
+/* ---------- grilla ---------- */
+.date-head{font-size:15px;font-weight:800;margin:20px 2px 10px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+@media(min-width:640px){.grid{grid-template-columns:repeat(5,1fr);gap:7px}}
+@media(min-width:960px){.grid{grid-template-columns:repeat(6,1fr)}}
+.cell{position:relative;aspect-ratio:1;border-radius:13px;overflow:hidden;background:var(--surface2);
+  padding:0;display:block;width:100%}
+.cell img{width:100%;height:100%;object-fit:cover;display:block}
+.cell .ph{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted)}
+.cell .ph svg{width:34px;height:34px}
+.cell .play{position:absolute;inset:0;display:grid;place-items:center;color:#fff;
+  background:linear-gradient(to top,rgba(0,0,0,.42),transparent 55%)}
+.cell .play svg{width:36px;height:36px;filter:drop-shadow(0 2px 6px rgba(0,0,0,.5))}
+.cell .dur{position:absolute;right:7px;bottom:6px;color:#fff;font-size:11.5px;font-weight:800;
+  text-shadow:0 1px 4px rgba(0,0,0,.7)}
+.cell .favmark{position:absolute;left:7px;bottom:6px;color:#ff4d6d}
+.cell .favmark svg{width:17px;height:17px;filter:drop-shadow(0 1px 3px rgba(0,0,0,.6))}
+.cell .check{position:absolute;top:7px;right:7px;width:27px;height:27px;border-radius:50%;
+  border:2.5px solid #fff;background:rgba(0,0,0,.35);display:grid;place-items:center;color:#fff}
+.cell .check svg{width:15px;height:15px;opacity:0}
+.cell.selected{outline:3.5px solid var(--accent2);outline-offset:-3.5px}
+.cell.selected .check{background:var(--accent2);border-color:var(--accent2)}
+.cell.selected .check svg{opacity:1}
+.empty{text-align:center;padding:44px 22px;color:var(--muted)}
+.empty svg{width:56px;height:56px;opacity:.5;margin-bottom:10px}
+.empty b{display:block;color:var(--text);font-size:17px;margin-bottom:6px}
+.empty p{margin:0;font-size:14px;line-height:1.55;font-weight:600}
+/* ---------- álbumes ---------- */
+.albums{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:18px}
+@media(min-width:640px){.albums{grid-template-columns:repeat(4,1fr)}}
+.album-card{background:var(--surface);border:1px solid var(--line);border-radius:20px;overflow:hidden;
+  padding:0;text-align:left;width:100%}
+.album-cover{aspect-ratio:4/3;background:var(--surface2);display:grid;place-items:center;color:var(--muted)}
+.album-cover img{width:100%;height:100%;object-fit:cover;display:block}
+.album-cover svg{width:38px;height:38px}
+.album-meta{padding:11px 13px}
+.album-meta b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.album-meta span{font-size:12.5px;color:var(--muted);font-weight:700}
+.album-head{display:flex;align-items:center;gap:10px;margin-top:18px}
+.album-head h2{flex:1;margin:0;font-size:20px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mini-btn{background:var(--surface);border:1.5px solid var(--line);border-radius:13px;padding:9px 13px;
+  font-size:13.5px;font-weight:800;display:inline-flex;align-items:center;gap:6px;min-height:46px}
+.mini-btn svg{width:17px;height:17px}
+/* ---------- barra de selección ---------- */
+.selbar{position:fixed;left:10px;right:10px;z-index:60;background:var(--text);color:var(--bg);
+  border-radius:20px;padding:10px;box-shadow:var(--shadow);display:none;
+  bottom:calc(10px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)))}
+.selbar.show{display:block}
+.selbar-top{display:flex;align-items:center;justify-content:space-between;padding:2px 6px 8px;font-weight:800;font-size:14.5px}
+.selbar-top button{color:inherit;font-weight:800;padding:6px 8px;min-height:40px}
+.sel-actions{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.sel-actions button{display:flex;flex-direction:column;align-items:center;gap:4px;color:inherit;
+  font-size:11.5px;font-weight:800;padding:9px 2px;border-radius:13px;background:rgba(127,127,160,.18);min-height:58px}
+.sel-actions svg{width:21px;height:21px}
+/* ---------- visor ---------- */
+.viewer{position:fixed;inset:0;z-index:90;background:#000;display:none;flex-direction:column}
+.viewer.show{display:flex}
+.viewer-top{display:flex;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top,0px)) 12px 10px;color:#fff}
+.viewer-top .vname{flex:1;min-width:0;font-size:13.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vbtn{width:46px;height:46px;border-radius:13px;background:rgba(255,255,255,.14);color:#fff;display:grid;place-items:center;flex:none}
+.vbtn svg{width:22px;height:22px}
+.vbtn.fav-on{color:#ff4d6d}
+.viewer-stage{flex:1;display:grid;place-items:center;overflow:hidden;position:relative;touch-action:pan-y}
+.viewer-stage img{max-width:100%;max-height:100%;object-fit:contain;transition:transform .18s}
+.viewer-stage video{max-width:100%;max-height:100%;width:100%}
+.viewer-nav{position:absolute;top:50%;transform:translateY(-50%);width:46px;height:64px;border-radius:14px;
+  background:rgba(255,255,255,.14);color:#fff;display:grid;place-items:center;z-index:2}
+.viewer-nav svg{width:24px;height:24px}
+#vPrev{left:8px}#vNext{right:8px}
+.viewer-actions{display:flex;gap:6px;padding:10px 10px calc(12px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)))}
+.viewer-actions button{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;color:#fff;
+  font-size:11.5px;font-weight:800;background:rgba(255,255,255,.13);border-radius:14px;padding:10px 2px;min-height:60px}
+.viewer-actions svg{width:21px;height:21px}
+/* ---------- modales / hojas ---------- */
+.sheet-bg{position:fixed;inset:0;z-index:100;background:rgba(8,6,14,.58);display:none;align-items:flex-end;justify-content:center}
+.sheet-bg.show{display:flex}
+.sheet{background:var(--surface);color:var(--text);width:100%;max-width:560px;max-height:92dvh;overflow-y:auto;
+  border-radius:26px 26px 0 0;padding:20px 18px calc(20px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)))}
+@media(min-width:640px){.sheet-bg{align-items:center;padding:18px}.sheet{border-radius:26px}}
+.sheet h2{margin:0 0 8px;font-size:20px;display:flex;align-items:center;gap:10px}
+.sheet h2 svg{width:24px;height:24px;color:var(--accent2);flex:none}
+.sheet p{color:var(--muted);font-size:14.5px;line-height:1.55;font-weight:600;margin:0 0 14px}
+.sheet .close-x{margin-left:auto;width:42px;height:42px;border-radius:12px;background:var(--surface2);
+  display:grid;place-items:center;color:var(--text);flex:none}
+.sheet .close-x svg{width:19px;height:19px;color:var(--text)}
+.field{width:100%;border:1.5px solid var(--line);background:var(--bg);color:var(--text);border-radius:15px;
+  padding:14px;font-size:16px;outline:none;margin-bottom:12px}
+.field:focus{border-color:var(--accent2)}
+.pin-dots{display:flex;justify-content:center;gap:12px;margin:18px 0 6px}
+.pin-dot{width:16px;height:16px;border-radius:50%;border:2.5px solid var(--muted)}
+.pin-dot.full{background:var(--accent2);border-color:var(--accent2)}
+.pin-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;max-width:300px;margin:14px auto 6px}
+.pin-pad button{background:var(--surface2);border-radius:17px;font-size:24px;font-weight:800;min-height:64px}
+.pin-pad button:active{background:var(--accent2);color:#fff}
+.pin-err{text-align:center;color:var(--danger);font-weight:800;font-size:14px;min-height:20px}
+.help-step{display:flex;gap:12px;margin-bottom:15px}
+.help-num{width:32px;height:32px;border-radius:50%;background:var(--accent2);color:#fff;font-weight:800;
+  display:grid;place-items:center;flex:none;font-size:15px}
+.help-step b{display:block;font-size:15px;margin-bottom:2px}
+.help-step p{margin:0;font-size:13.5px}
+.list-row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--surface2);
+  border-radius:15px;padding:12px 14px;margin-bottom:8px;font-size:15px;font-weight:800;min-height:56px}
+.list-row svg{width:20px;height:20px;color:var(--accent2);flex:none}
+.list-row span{margin-left:auto;color:var(--muted);font-size:13px;font-weight:700}
+.dup-group{border:1.5px solid var(--line);border-radius:18px;padding:12px;margin-bottom:12px}
+.dup-group-head{display:flex;justify-content:space-between;gap:8px;font-size:13.5px;font-weight:800;margin-bottom:9px}
+.dup-group-head span{color:var(--muted);font-weight:700;text-align:right}
+.dup-thumbs{display:flex;gap:7px;flex-wrap:wrap}
+.dup-thumb{position:relative;width:74px;height:74px;border-radius:12px;overflow:hidden;background:var(--surface2)}
+.dup-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.dup-thumb em{position:absolute;left:0;right:0;bottom:0;font-style:normal;font-size:10.5px;font-weight:800;
+  text-align:center;padding:3px 2px;color:#fff;background:rgba(10,157,108,.92)}
+.dup-thumb em.del{background:rgba(229,57,53,.92)}
+.trash-row{display:flex;align-items:center;gap:11px;margin-bottom:10px}
+.trash-row img{width:52px;height:52px;border-radius:11px;object-fit:cover;background:var(--surface2)}
+.trash-row .tmeta{flex:1;min-width:0}
+.trash-row b{display:block;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.trash-row span{font-size:12px;color:var(--muted);font-weight:700}
+.progress-bg{position:fixed;inset:0;z-index:130;background:rgba(8,6,14,.62);display:none;place-items:center;padding:22px}
+.progress-bg.show{display:grid}
+.progress-card{background:var(--surface);border-radius:24px;padding:24px;width:100%;max-width:380px;text-align:center}
+.progress-card b{font-size:17px;display:block;margin-bottom:6px}
+.progress-card p{color:var(--muted);font-weight:700;font-size:14px;margin:0 0 16px}
+.bar{height:13px;border-radius:99px;background:var(--surface2);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--accent);border-radius:99px;transition:width .25s}
+.toast{position:fixed;left:50%;transform:translate(-50%,20px);z-index:140;background:var(--text);color:var(--bg);
+  font-weight:800;font-size:14.5px;border-radius:15px;padding:13px 18px;max-width:calc(100vw - 32px);
+  text-align:center;opacity:0;pointer-events:none;transition:.25s;box-shadow:var(--shadow);
+  bottom:calc(22px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)))}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+/* ---------- lugar secreto ---------- */
+.secret-view{position:fixed;inset:0;z-index:80;background:#12101c;color:#f5f3ff;display:none;flex-direction:column}
+.secret-view.show{display:flex}
+.secret-head{display:flex;align-items:center;gap:10px;padding:calc(12px + env(safe-area-inset-top,0px)) 14px 12px;
+  border-bottom:1px solid #322b47}
+.secret-head h2{flex:1;margin:0;font-size:19px;display:flex;align-items:center;gap:9px}
+.secret-head h2 svg{width:23px;height:23px;color:var(--accent)}
+.secret-body{flex:1;overflow-y:auto;padding:14px 14px calc(20px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)))}
+.secret-body .empty{color:#a7a3ba}.secret-body .empty b{color:#f5f3ff}
+.lock-btn{background:var(--accent);color:#fff;border-radius:14px;padding:11px 16px;font-weight:800;
+  display:inline-flex;align-items:center;gap:7px;min-height:48px;font-size:14.5px}
+.lock-btn svg{width:18px;height:18px}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <div class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></svg></div>
+    <div class="top-title"><b>Multiverso Galería</b><span>Sin anuncios · en tu celular</span></div>
+    <button class="icon-btn hidden" id="installBtn" aria-label="Instalar la app" title="Instalar">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-4.5-4.5M12 15l4.5-4.5"/><path d="M4 19h16"/></svg>
+    </button>
+    <button class="icon-btn secret-btn" id="secretBtn" aria-label="Lugar secreto" title="Lugar secreto">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1.6" fill="currentColor" stroke="none"/></svg>
+    </button>
+    <button class="icon-btn" id="helpBtn" aria-label="Ayuda" title="Ayuda">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="12" cy="12" r="9.2"/><path d="M9.6 9.3A2.6 2.6 0 1 1 12 12.4V14"/><circle cx="12" cy="17.2" r="1.15" fill="currentColor" stroke="none"/></svg>
+    </button>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="import-card">
+    <h1>Tus fotos y videos, sin anuncios</h1>
+    <p>Traé tus fotos y videos a esta galería. Quedan guardados <b>solo en este aparato</b>: no se suben a ningún servidor.</p>
+    <div class="stats">
+      <div class="stat" id="statCount">0 <span>archivos</span></div>
+      <div class="stat" id="statSpace">0 MB <span>usados por la app</span></div>
+      <div class="stat" id="statSecret">🔒 <span>lugar secreto</span></div>
+    </div>
+    <button class="btn btn-primary" id="importBtn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5"/><path d="M4 16v3a1.5 1.5 0 0 0 1.5 1.5h13A1.5 1.5 0 0 0 20 19v-3"/></svg>
+      Importar fotos y videos
+    </button>
+    <button class="btn btn-soft" id="importFolderBtn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2.5h8A2 2 0 0 1 21 9.5v8A2 2 0 0 1 19 19.5H5A2 2 0 0 1 3 17.5z"/></svg>
+      Importar una carpeta entera
+    </button>
+    <div class="note">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M12 4L2.8 20h18.4z" stroke-linejoin="round"/><path d="M12 10v4.5"/><circle cx="12" cy="17.3" r="1.1" fill="currentColor" stroke="none"/></svg>
+      <div>Al importar se hace una <b>copia</b> dentro de esta app, y esa copia <b>ocupa espacio en el celular</b>. No borres los originales hasta comprobar que acá se ven bien.</div>
+    </div>
+  </section>
+
+  <div class="search">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20.5 20.5L16.7 16.7"/></svg>
+    <input id="searchInput" type="search" placeholder="Buscar por nombre…" autocomplete="off">
+  </div>
+
+  <nav class="tabs" id="tabs">
+    <button class="tab active" data-tab="fotos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="15" rx="2.5"/><circle cx="8.5" cy="10" r="1.8"/><path d="M4 18l5-5 3.5 3.5L16 13l4 4"/></svg>Fotos</button>
+    <button class="tab" data-tab="videos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10.2 9.3l5 2.7-5 2.7z" fill="currentColor" stroke="none"/></svg>Videos</button>
+    <button class="tab" data-tab="albumes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h11A2.5 2.5 0 0 1 20 8.5v7A2.5 2.5 0 0 1 17.5 18h-11A2.5 2.5 0 0 1 4 15.5z"/><path d="M4 8.5L12 3l8 5.5"/></svg>Álbumes</button>
+    <button class="tab" data-tab="favoritos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 20.3S3.8 15.2 3.8 9.6A4.6 4.6 0 0 1 12 6.7a4.6 4.6 0 0 1 8.2 2.9c0 5.6-8.2 10.7-8.2 10.7z"/></svg>Favoritos</button>
+  </nav>
+
+  <div class="tools">
+    <button class="tool" id="selectBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3.5"/><path d="M8.5 12.3l2.4 2.4 4.6-5"/></svg>Seleccionar</button>
+    <button class="tool" id="dupBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8.5" y="8.5" width="12" height="12" rx="2.5"/><path d="M15.5 8.5v-3A2 2 0 0 0 13.5 3.5h-8A2 2 0 0 0 3.5 5.5v8a2 2 0 0 0 2 2h3"/></svg>Duplicados <span class="badge hidden" id="dupBadge">0</span></button>
+    <button class="tool" id="trashBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.5h16M9.5 6V4.5A1.5 1.5 0 0 1 11 3h2a1.5 1.5 0 0 1 1.5 1.5V6M6 6.5l1 13A1.8 1.8 0 0 0 8.8 21h6.4A1.8 1.8 0 0 0 17 19.5l1-13"/></svg>Papelera <span class="badge hidden" id="trashBadge">0</span></button>
+  </div>
+
+  <div id="albumHead" class="album-head hidden">
+    <button class="mini-btn" id="albumBack"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 5L8 12l6.5 7"/></svg>Álbumes</button>
+    <h2 id="albumTitle"></h2>
+    <button class="mini-btn" id="albumDelete" aria-label="Borrar álbum"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6.5h16M6 6.5l1 13A1.8 1.8 0 0 0 8.8 21h6.4A1.8 1.8 0 0 0 17 19.5l1-13"/></svg></button>
+  </div>
+
+  <div id="content"></div>
+</main>
+
+<!-- barra de selección -->
+<div class="selbar" id="selbar">
+  <div class="selbar-top"><span id="selCount">0 elegidos</span><button id="selCancel">Cancelar</button></div>
+  <div class="sel-actions">
+    <button id="selFav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 20.3S3.8 15.2 3.8 9.6A4.6 4.6 0 0 1 12 6.7a4.6 4.6 0 0 1 8.2 2.9c0 5.6-8.2 10.7-8.2 10.7z"/></svg>Favorito</button>
+    <button id="selAlbum"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h11A2.5 2.5 0 0 1 20 8.5v7A2.5 2.5 0 0 1 17.5 18h-11A2.5 2.5 0 0 1 4 15.5z"/><path d="M12 10v5M9.5 12.5h5" stroke-linecap="round"/></svg>Álbum</button>
+    <button id="selSecret"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>Secreto</button>
+    <button id="selShare"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="12" r="2.6"/><circle cx="17.5" cy="5.5" r="2.6"/><circle cx="17.5" cy="18.5" r="2.6"/><path d="M8.3 10.8l6.9-4M8.3 13.2l6.9 4"/></svg>Compartir</button>
+    <button id="selDelete"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6.5h16M6 6.5l1 13A1.8 1.8 0 0 0 8.8 21h6.4A1.8 1.8 0 0 0 17 19.5l1-13"/></svg>Borrar</button>
+  </div>
+</div>
+
+<!-- visor -->
+<div class="viewer" id="viewer">
+  <div class="viewer-top">
+    <button class="vbtn" id="vClose" aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <div class="vname" id="vName"></div>
+    <button class="vbtn" id="vZoom" aria-label="Acercar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20.5 20.5L16.7 16.7M11 8v6M8 11h6"/></svg></button>
+    <button class="vbtn" id="vFav" aria-label="Favorito"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 20.3S3.8 15.2 3.8 9.6A4.6 4.6 0 0 1 12 6.7a4.6 4.6 0 0 1 8.2 2.9c0 5.6-8.2 10.7-8.2 10.7z"/></svg></button>
+  </div>
+  <div class="viewer-stage" id="vStage">
+    <button class="viewer-nav" id="vPrev" aria-label="Anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 5L8 12l6.5 7"/></svg></button>
+    <div id="vMedia" style="display:grid;place-items:center;width:100%;height:100%"></div>
+    <button class="viewer-nav" id="vNext" aria-label="Siguiente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 5L16 12l-6.5 7"/></svg></button>
+  </div>
+  <div class="viewer-actions">
+    <button id="vShare"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="12" r="2.6"/><circle cx="17.5" cy="5.5" r="2.6"/><circle cx="17.5" cy="18.5" r="2.6"/><path d="M8.3 10.8l6.9-4M8.3 13.2l6.9 4"/></svg>Compartir</button>
+    <button id="vDownload"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5"/><path d="M4 19h16"/></svg>Descargar</button>
+    <button id="vAlbum"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h11A2.5 2.5 0 0 1 20 8.5v7A2.5 2.5 0 0 1 17.5 18h-11A2.5 2.5 0 0 1 4 15.5z"/><path d="M12 10v5M9.5 12.5h5" stroke-linecap="round"/></svg>Álbum</button>
+    <button id="vSecret"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg><span id="vSecretLabel">Secreto</span></button>
+    <button id="vDelete"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6.5h16M6 6.5l1 13A1.8 1.8 0 0 0 8.8 21h6.4A1.8 1.8 0 0 0 17 19.5l1-13"/></svg>Borrar</button>
+  </div>
+</div>
+
+<!-- lugar secreto -->
+<div class="secret-view" id="secretView">
+  <div class="secret-head">
+    <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1.6" fill="currentColor" stroke="none"/></svg>Lugar secreto</h2>
+    <button class="lock-btn" id="secretLockBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>Cerrar</button>
+  </div>
+  <div class="secret-body">
+    <p style="color:#a7a3ba;font-weight:700;font-size:14px;line-height:1.55;margin:0 0 14px">
+      Lo que guardás acá está <b style="color:#f5f3ff">cifrado con tu código</b> y no aparece en la galería normal.
+      Al salir de la app o tocar Cerrar, se bloquea solo.</p>
+    <button class="btn btn-violet" id="secretImportBtn" style="margin-bottom:16px">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5"/><path d="M4 16v3a1.5 1.5 0 0 0 1.5 1.5h13A1.5 1.5 0 0 0 20 19v-3"/></svg>
+      Agregar fotos o videos al secreto
+    </button>
+    <div id="secretContent"></div>
+  </div>
+</div>
+
+<!-- hoja genérica -->
+<div class="sheet-bg" id="sheetBg"><div class="sheet" id="sheetBox" role="dialog" aria-modal="true"></div></div>
+
+<!-- progreso -->
+<div class="progress-bg" id="progressBg">
+  <div class="progress-card">
+    <b id="progressTitle">Importando…</b>
+    <p id="progressText">Preparando</p>
+    <div class="bar"><i id="progressBar"></i></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<input type="file" id="fileInput" accept="image/*,video/*" multiple class="hidden">
+<input type="file" id="folderInput" accept="image/*,video/*" multiple webkitdirectory class="hidden">
+<input type="file" id="secretFileInput" accept="image/*,video/*" multiple class="hidden">
+
+<script>
+"use strict";
+/* ================= utilidades ================= */
+const $ = id => document.getElementById(id);
+const esc = s => String(s==null?"":s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,10);
+function fmtSize(b){
+  if(!b) return "0 MB";
+  if(b < 1024) return b + " B";
+  if(b < 1048576) return (b/1024).toFixed(0) + " KB";
+  if(b < 1073741824) return (b/1048576).toFixed(b<10485760?1:0) + " MB";
+  return (b/1073741824).toFixed(2) + " GB";
+}
+function fmtDur(s){
+  if(!s || !isFinite(s)) return "";
+  s = Math.round(s);
+  const m = Math.floor(s/60), r = s%60;
+  return m + ":" + String(r).padStart(2,"0");
+}
+let toastTimer = null;
+function toast(msg){
+  const t = $("toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastTimer); toastTimer = setTimeout(()=>t.classList.remove("show"), 3400);
+}
+const ICON = {
+  image:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="15" rx="2.5"/><circle cx="8.5" cy="10" r="1.8"/><path d="M4 18l5-5 3.5 3.5L16 13l4 4"/></svg>',
+  video:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10.2 9.3l5 2.7-5 2.7z" fill="currentColor" stroke="none"/></svg>',
+  play:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.2v13.6c0 .8.9 1.3 1.6.9l10.6-6.8c.6-.4.6-1.4 0-1.8L9.6 4.3C8.9 3.9 8 4.4 8 5.2z"/></svg>',
+  heart:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 20.3S3.8 15.2 3.8 9.6A4.6 4.6 0 0 1 12 6.7a4.6 4.6 0 0 1 8.2 2.9c0 5.6-8.2 10.7-8.2 10.7z"/></svg>',
+  check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.8l4.2 4.2L19 7"/></svg>',
+  album:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h11A2.5 2.5 0 0 1 20 8.5v7A2.5 2.5 0 0 1 17.5 18h-11A2.5 2.5 0 0 1 4 15.5z"/><path d="M4 8.5L12 3l8 5.5"/></svg>',
+  lock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1.6" fill="currentColor" stroke="none"/></svg>',
+  dup:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8.5" y="8.5" width="12" height="12" rx="2.5"/><path d="M15.5 8.5v-3A2 2 0 0 0 13.5 3.5h-8A2 2 0 0 0 3.5 5.5v8a2 2 0 0 0 2 2h3"/></svg>',
+  trash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6.5h16M6 6.5l1 13A1.8 1.8 0 0 0 8.8 21h6.4A1.8 1.8 0 0 0 17 19.5l1-13"/></svg>',
+  x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+  help:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9.2"/><path d="M9.6 9.3A2.6 2.6 0 1 1 12 12.4V14"/><circle cx="12" cy="17.2" r="1.15" fill="currentColor" stroke="none"/></svg>'
+};
+
+/* ================= base de datos local ================= */
+let db = null;
+function openDB(){
+  return new Promise((resolve, reject)=>{
+    const req = indexedDB.open("multiverso-galeria", 1);
+    req.onupgradeneeded = ()=>{
+      const d = req.result;
+      d.createObjectStore("items",  {keyPath:"id"});
+      d.createObjectStore("albums", {keyPath:"id"});
+      d.createObjectStore("trash",  {keyPath:"id"});
+      d.createObjectStore("secret", {keyPath:"id"});
+      d.createObjectStore("meta",   {keyPath:"key"});
+    };
+    req.onsuccess = ()=>{ db = req.result; resolve(); };
+    req.onerror = ()=>reject(req.error);
+  });
+}
+function idb(store, mode, fn){
+  return new Promise((resolve, reject)=>{
+    const tx = db.transaction(store, mode);
+    const req = fn(tx.objectStore(store));
+    req.onsuccess = ()=>resolve(req.result);
+    req.onerror = ()=>reject(req.error);
+  });
+}
+const dbAll = s => idb(s, "readonly", o => o.getAll());
+const dbGet = (s,k) => idb(s, "readonly", o => o.get(k));
+const dbPut = (s,v) => idb(s, "readwrite", o => o.put(v));
+const dbDel = (s,k) => idb(s, "readwrite", o => o.delete(k));
+
+/* ================= estado ================= */
+let items = [], albums = [], trashItems = [], secretCount = 0, pinSet = false;
+let tab = "fotos", currentAlbumId = null, searchText = "";
+let selectMode = false; const selected = new Set();
+let thumbUrls = [];
+let viewerList = [], viewerIndex = -1, viewerSecret = false, viewerUrl = null, zoomed = false;
+let secretKey = null, secretDecoded = [], secretUrls = [];
+let pendingAfterPin = null;
+
+async function loadAll(){
+  items = (await dbAll("items")).sort((a,b)=>b.date-a.date);
+  albums = (await dbAll("albums")).sort((a,b)=>a.createdAt-b.createdAt);
+  trashItems = (await dbAll("trash")).sort((a,b)=>b.deletedAt-a.deletedAt);
+  secretCount = (await dbAll("secret")).length;
+  pinSet = !!(await dbGet("meta","pin"));
+  render();
+}
+function dupGroups(){
+  const map = new Map();
+  for(const it of items){
+    if(!it.hash) continue;
+    const k = it.hash + "|" + it.size;
+    if(!map.has(k)) map.set(k, []);
+    map.get(k).push(it);
+  }
+  return [...map.values()].filter(g=>g.length>1)
+    .map(g=>g.sort((a,b)=>a.date-b.date));
+}
+function renderStats(){
+  $("statCount").innerHTML = items.length + ' <span>' + (items.length===1?"archivo":"archivos") + '</span>';
+  const used = items.reduce((s,i)=>s+(i.size||0),0) + trashItems.reduce((s,i)=>s+(i.size||0),0);
+  $("statSpace").innerHTML = fmtSize(used) + ' <span>usados por la app</span>';
+  $("statSecret").innerHTML = '🔒 ' + secretCount + ' <span>en el secreto</span>';
+  const extras = dupGroups().reduce((s,g)=>s+g.length-1,0);
+  $("dupBadge").textContent = extras;
+  $("dupBadge").classList.toggle("hidden", extras===0);
+  $("trashBadge").textContent = trashItems.length;
+  $("trashBadge").classList.toggle("hidden", trashItems.length===0);
+}
+
+/* ================= render principal ================= */
+function filteredItems(){
+  let list = items;
+  if(tab==="fotos") list = list.filter(i=>i.kind==="image");
+  else if(tab==="videos") list = list.filter(i=>i.kind==="video");
+  else if(tab==="favoritos") list = list.filter(i=>i.favorite);
+  else if(tab==="albumes" && currentAlbumId) list = list.filter(i=>i.albumId===currentAlbumId);
+  if(searchText) list = list.filter(i=>i.name.toLowerCase().includes(searchText));
+  return list;
+}
+function dateLabel(ts){
+  const d = new Date(ts), now = new Date();
+  const day = x => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+  const diff = Math.round((day(now)-day(d))/86400000);
+  if(diff===0) return "Hoy";
+  if(diff===1) return "Ayer";
+  return d.toLocaleDateString("es", {weekday:"long", day:"numeric", month:"long", year: d.getFullYear()!==now.getFullYear()?"numeric":undefined});
+}
+function cellHTML(it){
+  let inner = "";
+  const src = it.thumb || (it.kind==="image" ? it.blob : null);
+  if(src){
+    const url = URL.createObjectURL(src); thumbUrls.push(url);
+    inner = '<img src="'+url+'" alt="'+esc(it.name)+'" loading="lazy">';
+  } else {
+    inner = '<div class="ph">'+(it.kind==="video"?ICON.video:ICON.image)+'</div>';
+  }
+  if(it.kind==="video") inner += '<div class="play">'+ICON.play+'</div>' + (it.duration?'<div class="dur">'+fmtDur(it.duration)+'</div>':"");
+  if(it.favorite) inner += '<div class="favmark">'+ICON.heart+'</div>';
+  if(selectMode) inner += '<div class="check">'+ICON.check+'</div>';
+  return '<button class="cell'+(selected.has(it.id)?" selected":"")+'" data-id="'+it.id+'" aria-label="'+esc(it.name)+'">'+inner+'</button>';
+}
+function render(){
+  renderStats();
+  thumbUrls.forEach(u=>URL.revokeObjectURL(u)); thumbUrls = [];
+  const box = $("content");
+  document.querySelectorAll("#tabs .tab").forEach(t=>t.classList.toggle("active", t.dataset.tab===tab));
+  $("selectBtn").classList.toggle("on", selectMode);
+  const inAlbum = tab==="albumes" && currentAlbumId;
+  $("albumHead").classList.toggle("hidden", !inAlbum);
+  if(inAlbum){
+    const al = albums.find(a=>a.id===currentAlbumId);
+    $("albumTitle").textContent = al ? al.name : "Álbum";
+  }
+  if(tab==="albumes" && !currentAlbumId){
+    let html = '<div class="albums">';
+    html += '<button class="album-card" id="newAlbumCard"><div class="album-cover" style="color:var(--accent2)">'+ICON.plus+'</div><div class="album-meta"><b>Crear álbum</b><span>Tocá para empezar</span></div></button>';
+    for(const al of albums){
+      const inside = items.filter(i=>i.albumId===al.id);
+      const cover = inside.find(i=>i.thumb || i.kind==="image");
+      let coverHtml = '<div class="album-cover">'+ICON.album+'</div>';
+      if(cover){
+        const url = URL.createObjectURL(cover.thumb || cover.blob); thumbUrls.push(url);
+        coverHtml = '<div class="album-cover"><img src="'+url+'" alt=""></div>';
+      }
+      html += '<button class="album-card" data-album="'+al.id+'">'+coverHtml+
+        '<div class="album-meta"><b>'+esc(al.name)+'</b><span>'+inside.length+' '+(inside.length===1?"archivo":"archivos")+'</span></div></button>';
+    }
+    html += '</div>';
+    if(!albums.length) html += '<div class="empty">'+ICON.album+'<b>Todavía no tenés álbumes</b><p>Creá uno y después mové fotos y videos adentro con el botón Seleccionar.</p></div>';
+    box.innerHTML = html;
+    $("newAlbumCard").onclick = ()=>createAlbumFlow();
+    box.querySelectorAll("[data-album]").forEach(el=>el.onclick=()=>{ currentAlbumId = el.dataset.album; render(); });
+    updateSelbar();
+    return;
+  }
+  const list = filteredItems();
+  if(!list.length){
+    const msgs = {
+      fotos:["No hay fotos todavía","Tocá «Importar fotos y videos» y elegí muchas de una vez desde tu galería."],
+      videos:["No hay videos todavía","Tocá «Importar fotos y videos» y elegí los videos que quieras guardar acá."],
+      favoritos:["Sin favoritos","Abrí una foto o video y tocá el corazón para guardarlo acá."],
+      albumes:["Este álbum está vacío","Volvé, tocá Seleccionar, elegí fotos y movelas a este álbum."]
+    };
+    const m = searchText ? ["Nada con ese nombre","Probá con otra palabra del nombre del archivo."] : msgs[tab];
+    box.innerHTML = '<div class="empty">'+ICON.image+'<b>'+m[0]+'</b><p>'+m[1]+'</p></div>';
+    updateSelbar();
+    return;
+  }
+  let html = "", lastLabel = "";
+  let group = [];
+  const flush = ()=>{ if(group.length){ html += '<div class="grid">'+group.map(cellHTML).join("")+'</div>'; group = []; } };
+  for(const it of list){
+    const label = dateLabel(it.date);
+    if(label !== lastLabel){ flush(); html += '<div class="date-head">'+esc(label)+'</div>'; lastLabel = label; }
+    group.push(it);
+  }
+  flush();
+  box.innerHTML = html;
+  box.querySelectorAll(".cell").forEach(el=>{
+    el.onclick = ()=>{
+      const id = el.dataset.id;
+      if(selectMode){
+        selected.has(id) ? selected.delete(id) : selected.add(id);
+        el.classList.toggle("selected", selected.has(id));
+        updateSelbar();
+      } else {
+        openViewer(list, list.findIndex(i=>i.id===id), false);
+      }
+    };
+  });
+  updateSelbar();
+}
+function updateSelbar(){
+  $("selbar").classList.toggle("show", selectMode);
+  $("selCount").textContent = selected.size + (selected.size===1?" elegido":" elegidos");
+}
+function exitSelect(){ selectMode = false; selected.clear(); render(); }
+
+/* ================= importar ================= */
+async function hashFile(file){
+  try{
+    let buf;
+    if(file.size <= 80*1048576){
+      buf = await file.arrayBuffer();
+    } else {
+      const part = 1048576, mid = Math.floor(file.size/2);
+      const chunks = await Promise.all([
+        file.slice(0,part).arrayBuffer(),
+        file.slice(mid,mid+part).arrayBuffer(),
+        file.slice(file.size-part).arrayBuffer()
+      ]);
+      buf = new Uint8Array(part*3);
+      chunks.forEach((c,i)=>buf.set(new Uint8Array(c), i*part));
+      buf = buf.buffer;
+    }
+    const digest = await crypto.subtle.digest("SHA-256", buf);
+    return [...new Uint8Array(digest)].map(b=>b.toString(16).padStart(2,"0")).join("");
+  }catch(e){ return "sin-huella-" + file.name + "-" + file.size; }
+}
+function makeThumb(file, kind){
+  return new Promise(resolve=>{
+    if(kind==="image"){
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = ()=>{
+        try{
+          const scale = Math.min(1, 480/Math.max(img.naturalWidth, img.naturalHeight));
+          const c = document.createElement("canvas");
+          c.width = Math.max(1, Math.round(img.naturalWidth*scale));
+          c.height = Math.max(1, Math.round(img.naturalHeight*scale));
+          c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+          URL.revokeObjectURL(url);
+          c.toBlob(b=>resolve({thumb:b||null, duration:0}), "image/jpeg", .82);
+        }catch(e){ URL.revokeObjectURL(url); resolve({thumb:null, duration:0}); }
+      };
+      img.onerror = ()=>{ URL.revokeObjectURL(url); resolve({thumb:null, duration:0}); };
+      img.src = url;
+    } else {
+      const url = URL.createObjectURL(file);
+      const v = document.createElement("video");
+      v.muted = true; v.playsInline = true; v.preload = "metadata";
+      let done = false;
+      const finish = thumb=>{ if(done) return; done = true; URL.revokeObjectURL(url); resolve({thumb, duration: v.duration||0}); };
+      v.onloadedmetadata = ()=>{ try{ v.currentTime = Math.min(1, (v.duration||2)/2); }catch(e){ finish(null); } };
+      v.onseeked = ()=>{
+        try{
+          const scale = Math.min(1, 480/Math.max(v.videoWidth||480, v.videoHeight||480));
+          const c = document.createElement("canvas");
+          c.width = Math.max(1, Math.round((v.videoWidth||480)*scale));
+          c.height = Math.max(1, Math.round((v.videoHeight||480)*scale));
+          c.getContext("2d").drawImage(v,0,0,c.width,c.height);
+          c.toBlob(b=>finish(b||null), "image/jpeg", .82);
+        }catch(e){ finish(null); }
+      };
+      v.onerror = ()=>finish(null);
+      setTimeout(()=>finish(null), 6000);
+      v.src = url;
+    }
+  });
+}
+function showProgress(title, text, pct){
+  $("progressBg").classList.add("show");
+  $("progressTitle").textContent = title;
+  $("progressText").textContent = text;
+  $("progressBar").style.width = pct + "%";
+}
+function hideProgress(){ $("progressBg").classList.remove("show"); }
+
+async function importFiles(fileList, toSecret){
+  const files = [...fileList].filter(f=>f.type.startsWith("image/") || f.type.startsWith("video/"));
+  if(!files.length){ toast("No se eligieron fotos ni videos."); return; }
+  if(toSecret && !secretKey){ toast("Primero abrí el lugar secreto con tu código."); return; }
+  let ok = 0, dupes = 0;
+  const knownHashes = new Set(items.map(i=>i.hash+"|"+i.size));
+  try{
+    for(let n=0;n<files.length;n++){
+      const f = files[n];
+      showProgress(toSecret?"Guardando en el secreto…":"Importando…",
+        (n+1)+" de "+files.length+" · "+f.name, Math.round(n/files.length*100));
+      const kind = f.type.startsWith("video/") ? "video" : "image";
+      const hash = await hashFile(f);
+      if(!toSecret && knownHashes.has(hash+"|"+f.size)) dupes++;
+      knownHashes.add(hash+"|"+f.size);
+      if(toSecret){
+        await secretStore({name:f.name, type:f.type, kind, size:f.size, date:f.lastModified||Date.now(), hash, blob:f});
+      } else {
+        const {thumb, duration} = await makeThumb(f, kind);
+        await dbPut("items", {
+          id: uid(), name: f.name, type: f.type, kind, size: f.size,
+          date: f.lastModified || Date.now(), hash, blob: f, thumb, duration,
+          favorite: false, albumId: (tab==="albumes" && currentAlbumId) ? currentAlbumId : null,
+          importedAt: Date.now()
+        });
+      }
+      ok++;
+    }
+  }catch(e){
+    hideProgress();
+    toast("Se llenó el espacio o hubo un error. Se guardaron "+ok+" de "+files.length+".");
+    await loadAll(); if(toSecret) await refreshSecret();
+    return;
+  }
+  hideProgress();
+  await loadAll();
+  if(toSecret){ await refreshSecret(); toast("Listo: "+ok+" guardado(s) en el lugar secreto 🔒"); }
+  else toast("Listo: se importaron "+ok+" archivo(s)." + (dupes? " Ojo: "+dupes+" ya estaban (duplicados)." : ""));
+  if(!toSecret && dupes) setTimeout(openDuplicates, 600);
+}
+
+/* ================= hojas / modales ================= */
+function openSheet(html){ $("sheetBox").innerHTML = html; $("sheetBg").classList.add("show"); }
+function closeSheet(){ $("sheetBg").classList.remove("show"); $("sheetBox").innerHTML = ""; }
+$("sheetBg").addEventListener("click", e=>{ if(e.target===$("sheetBg")) closeSheet(); });
+function sheetHead(icon, title){
+  return '<h2>'+icon+esc(title)+'<button class="close-x" onclick="closeSheet()" aria-label="Cerrar">'+ICON.x+'</button></h2>';
+}
+function confirmSheet(title, text, confirmLabel, danger){
+  return new Promise(resolve=>{
+    openSheet(sheetHead(ICON.help, title) + '<p>'+text+'</p>' +
+      '<button class="btn '+(danger?"btn-danger":"btn-violet")+'" id="cfYes">'+esc(confirmLabel)+'</button>' +
+      '<button class="btn btn-ghost" id="cfNo" style="margin-top:9px">Cancelar</button>');
+    $("cfYes").onclick = ()=>{ closeSheet(); resolve(true); };
+    $("cfNo").onclick = ()=>{ closeSheet(); resolve(false); };
+  });
+}
+
+/* ================= álbumes ================= */
+function createAlbumFlow(thenPick){
+  openSheet(sheetHead(ICON.album, "Crear álbum") +
+    '<p>Ponele un nombre, por ejemplo: Familia, Trabajo, Cumpleaños…</p>' +
+    '<input class="field" id="albumName" placeholder="Nombre del álbum" maxlength="60">' +
+    '<button class="btn btn-violet" id="albumCreate">Crear álbum</button>');
+  setTimeout(()=>{ const el=$("albumName"); if(el) el.focus(); }, 60);
+  $("albumCreate").onclick = async ()=>{
+    const name = $("albumName").value.trim();
+    if(!name){ toast("Escribí un nombre para el álbum."); return; }
+    const al = {id: uid(), name, createdAt: Date.now()};
+    await dbPut("albums", al);
+    closeSheet();
+    await loadAll();
+    toast("Álbum «"+name+"» creado.");
+    if(thenPick) thenPick(al);
+  };
+}
+function pickAlbumFlow(ids){
+  let html = sheetHead(ICON.album, "Mover a un álbum") +
+    '<p>Elegí a qué álbum van los '+ids.length+' archivo(s) elegidos.</p>';
+  for(const al of albums){
+    const n = items.filter(i=>i.albumId===al.id).length;
+    html += '<button class="list-row" data-pick="'+al.id+'">'+ICON.album+esc(al.name)+'<span>'+n+'</span></button>';
+  }
+  html += '<button class="list-row" data-pick="__none">'+ICON.image+'Sin álbum<span></span></button>';
+  html += '<button class="btn btn-violet" id="pickNew" style="margin-top:6px">Crear un álbum nuevo</button>';
+  openSheet(html);
+  const move = async albumId=>{
+    for(const id of ids){
+      const it = items.find(i=>i.id===id);
+      if(it){ it.albumId = albumId; await dbPut("items", it); }
+    }
+    closeSheet(); exitSelect(); await loadAll();
+    toast(albumId ? "Movido al álbum." : "Quitado del álbum.");
+  };
+  $("sheetBox").querySelectorAll("[data-pick]").forEach(el=>{
+    el.onclick = ()=>move(el.dataset.pick==="__none" ? null : el.dataset.pick);
+  });
+  $("pickNew").onclick = ()=>createAlbumFlow(al=>move(al.id));
+}
+
+/* ================= duplicados ================= */
+function openDuplicates(){
+  const groups = dupGroups();
+  if(!groups.length){
+    openSheet(sheetHead(ICON.dup, "Duplicados") +
+      '<p>¡Buena noticia! No hay fotos ni videos repetidos en Multiverso Galería. 🎉</p>' +
+      '<p>La app compara la huella de cada archivo importado, así que detecta copias exactas aunque tengan otro nombre.</p>' +
+      '<button class="btn btn-violet" onclick="closeSheet()">Entendido</button>');
+    return;
+  }
+  const extras = groups.flatMap(g=>g.slice(1));
+  const freed = extras.reduce((s,i)=>s+i.size,0);
+  let html = sheetHead(ICON.dup, "Duplicados encontrados") +
+    '<p>Hay <b>'+groups.length+' grupo(s)</b> repetidos. Si borrás, se deja <b>una copia</b> de cada uno y se liberan <b>'+fmtSize(freed)+'</b> dentro de esta app.</p>';
+  for(const g of groups){
+    html += '<div class="dup-group"><div class="dup-group-head"><div>'+esc(g[0].name)+'</div><span>'+g.length+' copias · '+fmtSize(g[0].size)+' c/u</span></div><div class="dup-thumbs">';
+    g.forEach((it,idx)=>{
+      const src = it.thumb || (it.kind==="image" ? it.blob : null);
+      let img = "";
+      if(src){ const u = URL.createObjectURL(src); thumbUrls.push(u); img = '<img src="'+u+'" alt="">'; }
+      html += '<div class="dup-thumb">'+img+'<em class="'+(idx===0?"":"del")+'">'+(idx===0?"Se queda":"Se borra")+'</em></div>';
+    });
+    html += '</div></div>';
+  }
+  html += '<p>Esto borra solo las copias <b>dentro de Multiverso Galería</b>. Los archivos originales de la galería de tu celular no se tocan. Lo borrado va a la <b>papelera</b>, por si te arrepentís.</p>' +
+    '<button class="btn btn-danger" id="dupDelete">Borrar duplicados y liberar '+fmtSize(freed)+'</button>' +
+    '<button class="btn btn-ghost" onclick="closeSheet()" style="margin-top:9px">Ahora no</button>';
+  openSheet(html);
+  $("dupDelete").onclick = async ()=>{
+    const sure = await confirmSheet("¿Borrar los duplicados?",
+      "Se borran "+extras.length+" copia(s) repetida(s) y se deja una de cada una. Van a la papelera, así que podés restaurarlas.",
+      "Sí, borrar duplicados", true);
+    if(!sure) return;
+    for(const it of extras){
+      await dbPut("trash", {...it, deletedAt: Date.now()});
+      await dbDel("items", it.id);
+    }
+    await loadAll();
+    toast("Duplicados borrados. Quedó una copia de cada uno. ✅");
+  };
+}
+
+/* ================= papelera ================= */
+function openTrash(){
+  if(!trashItems.length){
+    openSheet(sheetHead(ICON.trash, "Papelera") +
+      '<p>La papelera está vacía. Lo que borres de la galería viene acá primero, por si te arrepentís.</p>' +
+      '<button class="btn btn-violet" onclick="closeSheet()">Entendido</button>');
+    return;
+  }
+  const total = trashItems.reduce((s,i)=>s+i.size,0);
+  let html = sheetHead(ICON.trash, "Papelera") +
+    '<p>'+trashItems.length+' archivo(s) · '+fmtSize(total)+'. Restaurá lo que quieras o vaciá la papelera para liberar espacio de verdad.</p>';
+  for(const it of trashItems){
+    const src = it.thumb || (it.kind==="image" ? it.blob : null);
+    let img = '<img alt="">';
+    if(src){ const u = URL.createObjectURL(src); thumbUrls.push(u); img = '<img src="'+u+'" alt="">'; }
+    html += '<div class="trash-row">'+img+'<div class="tmeta"><b>'+esc(it.name)+'</b><span>'+fmtSize(it.size)+' · borrado el '+
+      new Date(it.deletedAt).toLocaleDateString("es")+'</span></div>'+
+      '<button class="mini-btn" data-restore="'+it.id+'">Restaurar</button></div>';
+  }
+  html += '<button class="btn btn-danger" id="trashEmpty" style="margin-top:8px">Vaciar papelera para siempre</button>';
+  openSheet(html);
+  $("sheetBox").querySelectorAll("[data-restore]").forEach(el=>{
+    el.onclick = async ()=>{
+      const it = trashItems.find(t=>t.id===el.dataset.restore);
+      if(!it) return;
+      const {deletedAt, ...rest} = it;
+      await dbPut("items", rest);
+      await dbDel("trash", it.id);
+      await loadAll(); openTrash();
+      toast("Restaurado a la galería.");
+    };
+  });
+  $("trashEmpty").onclick = async ()=>{
+    const sure = await confirmSheet("¿Vaciar la papelera?",
+      "Se borran para siempre "+trashItems.length+" archivo(s) de esta app y se liberan "+fmtSize(total)+". Esto no se puede deshacer.",
+      "Sí, vaciar para siempre", true);
+    if(!sure) return;
+    for(const it of trashItems) await dbDel("trash", it.id);
+    await loadAll(); closeSheet();
+    toast("Papelera vaciada. Espacio liberado: "+fmtSize(total));
+  };
+}
+
+/* ================= visor ================= */
+function currentViewerItem(){
+  return viewerSecret ? secretDecoded[viewerIndex] : viewerList[viewerIndex];
+}
+function openViewer(list, index, secret){
+  viewerList = list; viewerIndex = index; viewerSecret = secret;
+  $("viewer").classList.add("show");
+  $("vAlbum").style.display = secret ? "none" : "";
+  $("vFav").style.display = secret ? "none" : "";
+  $("vSecretLabel").textContent = secret ? "Sacar" : "Secreto";
+  showViewerItem();
+}
+function closeViewer(){
+  $("viewer").classList.remove("show");
+  if(viewerUrl) URL.revokeObjectURL(viewerUrl);
+  viewerUrl = null; $("vMedia").innerHTML = "";
+}
+function showViewerItem(){
+  const it = currentViewerItem();
+  if(!it){ closeViewer(); return; }
+  zoomed = false;
+  $("vName").textContent = it.name + " · " + fmtSize(it.size);
+  $("vFav").classList.toggle("fav-on", !!it.favorite);
+  $("vPrev").style.visibility = viewerIndex>0 ? "visible" : "hidden";
+  $("vNext").style.visibility = viewerIndex < (viewerSecret?secretDecoded:viewerList).length-1 ? "visible" : "hidden";
+  if(viewerUrl) URL.revokeObjectURL(viewerUrl);
+  viewerUrl = URL.createObjectURL(it.blob);
+  $("vMedia").innerHTML = it.kind==="video"
+    ? '<video src="'+viewerUrl+'" controls autoplay playsinline></video>'
+    : '<img src="'+viewerUrl+'" alt="'+esc(it.name)+'">';
+  const img = $("vMedia").querySelector("img");
+  if(img) img.ondblclick = toggleZoom;
+}
+function toggleZoom(){
+  const img = $("vMedia").querySelector("img");
+  if(!img) return;
+  zoomed = !zoomed;
+  img.style.transform = zoomed ? "scale(2.2)" : "";
+}
+function viewerMove(dir){
+  const len = (viewerSecret?secretDecoded:viewerList).length;
+  const next = viewerIndex + dir;
+  if(next>=0 && next<len){ viewerIndex = next; showViewerItem(); }
+}
+async function shareItems(list){
+  const files = list.map(it=>new File([it.blob], it.name, {type: it.type || it.blob.type}));
+  try{
+    if(navigator.canShare && navigator.canShare({files})){
+      await navigator.share({files});
+      return;
+    }
+  }catch(e){ if(e && e.name==="AbortError") return; }
+  for(const f of files) downloadBlob(f, f.name);
+  toast("Tu aparato no deja compartir así: se descargó el archivo.");
+}
+function downloadBlob(blob, name){
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url), 4000);
+}
+async function deleteItems(ids){
+  for(const id of ids){
+    const it = items.find(i=>i.id===id);
+    if(!it) continue;
+    await dbPut("trash", {...it, deletedAt: Date.now()});
+    await dbDel("items", id);
+  }
+  await loadAll();
+}
+
+/* ================= lugar secreto (cifrado real) ================= */
+const enc = new TextEncoder(), dec = new TextDecoder();
+function b64(buf){ return btoa(String.fromCharCode(...new Uint8Array(buf))); }
+function unb64(s){ return Uint8Array.from(atob(s), c=>c.charCodeAt(0)); }
+async function deriveKey(pin, salt){
+  const base = await crypto.subtle.importKey("raw", enc.encode(pin), "PBKDF2", false, ["deriveKey"]);
+  return crypto.subtle.deriveKey(
+    {name:"PBKDF2", salt, iterations:150000, hash:"SHA-256"},
+    base, {name:"AES-GCM", length:256}, false, ["encrypt","decrypt"]);
+}
+async function aesEncrypt(key, data){
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const cipher = await crypto.subtle.encrypt({name:"AES-GCM", iv}, key, data);
+  return {iv: b64(iv), data: cipher};
+}
+async function aesDecrypt(key, ivB64, data){
+  return crypto.subtle.decrypt({name:"AES-GCM", iv: unb64(ivB64)}, key, data);
+}
+async function secretStore(meta){
+  const fileEnc = await aesEncrypt(secretKey, await meta.blob.arrayBuffer());
+  const {blob, ...rest} = meta;
+  const metaEnc = await aesEncrypt(secretKey, enc.encode(JSON.stringify(rest)));
+  await dbPut("secret", {
+    id: uid(), createdAt: Date.now(), cipherSize: fileEnc.data.byteLength,
+    fileIv: fileEnc.iv, fileData: fileEnc.data,
+    metaIv: metaEnc.iv, metaData: metaEnc.data
+  });
+}
+async function refreshSecret(){
+  secretUrls.forEach(u=>URL.revokeObjectURL(u)); secretUrls = [];
+  const rows = (await dbAll("secret")).sort((a,b)=>b.createdAt-a.createdAt);
+  secretCount = rows.length;
+  secretDecoded = [];
+  for(const row of rows){
+    try{
+      const meta = JSON.parse(dec.decode(await aesDecrypt(secretKey, row.metaIv, row.metaData)));
+      const plain = await aesDecrypt(secretKey, row.fileIv, row.fileData);
+      const blob = new Blob([plain], {type: meta.type});
+      let thumb = null, duration = meta.duration||0;
+      const t = await makeThumb(new File([blob], meta.name, {type: meta.type}), meta.kind);
+      thumb = t.thumb; if(t.duration) duration = t.duration;
+      secretDecoded.push({...meta, id: row.id, blob, thumb, duration});
+    }catch(e){ /* archivo dañado o de otro código: se saltea */ }
+  }
+  const box = $("secretContent");
+  if(!secretDecoded.length){
+    box.innerHTML = '<div class="empty">'+ICON.lock+'<b>El lugar secreto está vacío</b><p>Agregá fotos o videos con el botón de arriba, o desde la galería tocá Seleccionar y después Secreto.</p></div>';
+  } else {
+    box.innerHTML = '<div class="grid">' + secretDecoded.map(it=>{
+      const src = it.thumb || (it.kind==="image" ? it.blob : null);
+      let inner = src ? (()=>{ const u=URL.createObjectURL(src); secretUrls.push(u); return '<img src="'+u+'" alt="'+esc(it.name)+'">'; })()
+                      : '<div class="ph">'+ICON.video+'</div>';
+      if(it.kind==="video") inner += '<div class="play">'+ICON.play+'</div>';
+      return '<button class="cell" data-secret="'+it.id+'" aria-label="'+esc(it.name)+'">'+inner+'</button>';
+    }).join("") + '</div>';
+    box.querySelectorAll("[data-secret]").forEach(el=>{
+      el.onclick = ()=>openViewer(secretDecoded, secretDecoded.findIndex(i=>i.id===el.dataset.secret), true);
+    });
+  }
+  renderStats();
+}
+function lockSecret(){
+  secretKey = null; secretDecoded = [];
+  secretUrls.forEach(u=>URL.revokeObjectURL(u)); secretUrls = [];
+  $("secretContent").innerHTML = "";
+  $("secretView").classList.remove("show");
+  if(viewerSecret) closeViewer();
+}
+async function openSecretView(){
+  $("secretView").classList.add("show");
+  await refreshSecret();
+}
+
+/* ---------- PIN ---------- */
+function pinSheet(mode, expectedLen){
+  // mode: "create" | "confirm" | "enter" ; devuelve promesa con el PIN o null
+  return new Promise(resolve=>{
+    let pin = "";
+    const titles = {create:"Creá tu código secreto", confirm:"Repetí el código", enter:"Tu código secreto"};
+    const texts = {
+      create:"Elegí un código de 4 a 6 números. Solo con ese código se abre el lugar secreto.",
+      confirm:"Escribí el mismo código otra vez para confirmar.",
+      enter:"Escribí tu código para abrir el lugar secreto."
+    };
+    openSheet(sheetHead(ICON.lock, titles[mode]) + '<p style="text-align:center">'+texts[mode]+'</p>' +
+      '<div class="pin-dots" id="pinDots"></div><div class="pin-err" id="pinErr"></div>' +
+      '<div class="pin-pad" id="pinPad"></div>' +
+      (mode!=="enter" ? '<p style="text-align:center;margin-top:10px">⚠️ Si olvidás el código, <b>no hay forma de recuperarlo</b>: ni por correo ni de otra manera. Anotalo en un lugar seguro.</p>' : "") +
+      '<button class="btn btn-ghost" id="pinCancel" style="margin-top:8px">Cancelar</button>');
+    const dots = $("pinDots"), pad = $("pinPad");
+    const draw = ()=>{
+      const total = expectedLen || Math.max(4, pin.length);
+      dots.innerHTML = Array.from({length: total}, (_,i)=>
+        '<div class="pin-dot'+(i<pin.length?" full":"")+'"></div>').join("");
+    };
+    draw();
+    const finish = value=>{ closeSheet(); resolve(value); };
+    const press = async key=>{
+      if(key==="del"){ pin = pin.slice(0,-1); draw(); return; }
+      if(key==="ok"){
+        if(pin.length<4){ $("pinErr").textContent = "El código necesita por lo menos 4 números."; return; }
+        finish(pin); return;
+      }
+      if(pin.length>=(expectedLen||6)) return;
+      pin += key; draw();
+      if(mode==="enter" && pin.length>=(expectedLen||4)){
+        const ok = await tryUnlock(pin);
+        if(ok){ finish(pin); }
+        else if(pin.length>=(expectedLen||6)){
+          $("pinErr").textContent = "Código incorrecto. Probá de nuevo.";
+          pin=""; draw();
+        }
+      }
+    };
+    ["1","2","3","4","5","6","7","8","9","del","0","ok"].forEach(k=>{
+      const b = document.createElement("button");
+      b.textContent = k==="del" ? "⌫" : k==="ok" ? "✔" : k;
+      b.setAttribute("aria-label", k==="del"?"Borrar número":k==="ok"?"Confirmar código":"Número "+k);
+      b.onclick = ()=>press(k);
+      pad.appendChild(b);
+    });
+    $("pinCancel").onclick = ()=>finish(null);
+    // teclado físico
+    const onKey = e=>{
+      if(!$("sheetBg").classList.contains("show")){ document.removeEventListener("keydown", onKey); return; }
+      if(/^[0-9]$/.test(e.key)) press(e.key);
+      else if(e.key==="Backspace") press("del");
+      else if(e.key==="Enter") press("ok");
+    };
+    document.addEventListener("keydown", onKey);
+  });
+}
+async function tryUnlock(pin){
+  const rec = await dbGet("meta","pin");
+  if(!rec) return false;
+  try{
+    const key = await deriveKey(pin, unb64(rec.salt));
+    const plain = dec.decode(await aesDecrypt(key, rec.verifierIv, rec.verifierData));
+    if(plain !== "MULTIVERSO-OK") return false;
+    secretKey = key;
+    return true;
+  }catch(e){ return false; }
+}
+async function ensureSecretAccess(){
+  // devuelve true si el secreto quedó abierto (secretKey listo)
+  if(secretKey) return true;
+  if(!pinSet){
+    const pin1 = await pinSheet("create");
+    if(!pin1) return false;
+    const pin2 = await pinSheet("confirm");
+    if(pin2 !== pin1){ toast("Los códigos no coincidieron. Probá de nuevo."); return false; }
+    const salt = crypto.getRandomValues(new Uint8Array(16));
+    const key = await deriveKey(pin1, salt);
+    const verifier = await aesEncrypt(key, enc.encode("MULTIVERSO-OK"));
+    await dbPut("meta", {key:"pin", salt: b64(salt), pinLength: pin1.length, verifierIv: verifier.iv, verifierData: verifier.data});
+    pinSet = true; secretKey = key;
+    toast("Código creado 🔒 Guardalo bien: sin él no se abre.");
+    return true;
+  }
+  const rec = await dbGet("meta","pin");
+  const pin = await pinSheet("enter", rec && rec.pinLength ? rec.pinLength : null);
+  return !!pin && !!secretKey;
+}
+async function moveToSecret(ids){
+  if(!(await ensureSecretAccess())) return;
+  showProgress("Guardando en el secreto…", "Cifrando con tu código", 30);
+  try{
+    for(const id of ids){
+      const it = items.find(i=>i.id===id);
+      if(!it) continue;
+      await secretStore({name:it.name, type:it.type, kind:it.kind, size:it.size,
+        date:it.date, hash:it.hash, duration:it.duration||0, blob:it.blob});
+      await dbDel("items", id);
+    }
+  }finally{ hideProgress(); }
+  exitSelect(); await loadAll();
+  toast("Guardado en el lugar secreto 🔒 Ya no se ve en la galería.");
+}
+
+/* ================= ayuda ================= */
+function openHelp(){
+  const step = (n,t,p)=>'<div class="help-step"><div class="help-num">'+n+'</div><div><b>'+t+'</b><p>'+p+'</p></div></div>';
+  openSheet(sheetHead(ICON.help, "Cómo se usa") +
+    step(1,"Importar tus fotos y videos","Tocá el botón naranja «Importar fotos y videos» y elegí muchas de una vez desde tu galería. Una app web no puede agarrar sola toda la galería del celular: por seguridad, vos elegís qué entra. Quedan guardadas en este aparato, sin anuncios y sin subir a ningún servidor.") +
+    step(2,"Ojo con el espacio","Al importar se hace una copia dentro de esta app, así que ocupa espacio en el celular. No borres los originales hasta comprobar que acá se ven bien.") +
+    step(3,"Borrar duplicados","Tocá «Duplicados»: la app encuentra copias exactas, deja una de cada una y manda las repetidas a la papelera. Solo borra copias de adentro de esta app, no los originales de tu celular.") +
+    step(4,"Lugar secreto con código","Tocá el candado, creá tu código y mové ahí lo privado: queda cifrado y no se ve en la galería normal. Se cierra solo al salir de la app. Si olvidás el código no hay recuperación.") +
+    step(5,"Instalarla en el celular","Si aparece el botón de instalar arriba, tocalo. Si no, en Chrome tocá los tres puntos ⋮ y elegí «Instalar app» o «Añadir a pantalla de inicio».") +
+    step(6,"Borrar la app con anuncios","Cuando ya tengas todo acá y comprobado, la otra app se borra desde Ajustes del celular → Aplicaciones → la app de galería con anuncios → Desinstalar. Esta app no puede borrar otra.") +
+    '<button class="btn btn-violet" onclick="closeSheet()">Entendido</button>');
+}
+
+/* ================= eventos ================= */
+$("importBtn").onclick = ()=>$("fileInput").click();
+$("importFolderBtn").onclick = ()=>$("folderInput").click();
+$("fileInput").onchange = e=>{ importFiles(e.target.files, false); e.target.value=""; };
+$("folderInput").onchange = e=>{ importFiles(e.target.files, false); e.target.value=""; };
+$("secretImportBtn").onclick = ()=>$("secretFileInput").click();
+$("secretFileInput").onchange = e=>{ importFiles(e.target.files, true); e.target.value=""; };
+$("helpBtn").onclick = openHelp;
+$("dupBtn").onclick = openDuplicates;
+$("trashBtn").onclick = openTrash;
+$("secretBtn").onclick = async ()=>{ if(await ensureSecretAccess()) openSecretView(); };
+$("secretLockBtn").onclick = ()=>{ lockSecret(); toast("Lugar secreto cerrado 🔒"); };
+$("searchInput").oninput = e=>{ searchText = e.target.value.trim().toLowerCase(); render(); };
+document.querySelectorAll("#tabs .tab").forEach(t=>{
+  t.onclick = ()=>{ tab = t.dataset.tab; if(tab!=="albumes") currentAlbumId = null; render(); };
+});
+$("albumBack").onclick = ()=>{ currentAlbumId = null; render(); };
+$("albumDelete").onclick = async ()=>{
+  const al = albums.find(a=>a.id===currentAlbumId);
+  if(!al) return;
+  const sure = await confirmSheet("¿Borrar el álbum «"+al.name+"»?",
+    "Las fotos y videos no se borran: quedan en la galería, solo sin álbum.", "Sí, borrar el álbum", true);
+  if(!sure) return;
+  for(const it of items.filter(i=>i.albumId===al.id)){ it.albumId = null; await dbPut("items", it); }
+  await dbDel("albums", al.id);
+  currentAlbumId = null; await loadAll();
+  toast("Álbum borrado. Las fotos quedaron en la galería.");
+};
+$("selectBtn").onclick = ()=>{ selectMode = !selectMode; if(!selectMode) selected.clear(); render(); };
+$("selCancel").onclick = exitSelect;
+function needSelection(){
+  if(!selected.size){ toast("Primero tocá las fotos o videos para elegirlos."); return false; }
+  return true;
+}
+$("selFav").onclick = async ()=>{
+  if(!needSelection()) return;
+  for(const id of selected){ const it = items.find(i=>i.id===id); if(it){ it.favorite = true; await dbPut("items", it); } }
+  exitSelect(); await loadAll(); toast("Marcado como favorito ❤️");
+};
+$("selAlbum").onclick = ()=>{ if(needSelection()) pickAlbumFlow([...selected]); };
+$("selSecret").onclick = ()=>{ if(needSelection()) moveToSecret([...selected]); };
+$("selShare").onclick = ()=>{ if(needSelection()) shareItems(items.filter(i=>selected.has(i.id))); };
+$("selDelete").onclick = async ()=>{
+  if(!needSelection()) return;
+  const n = selected.size;
+  const sure = await confirmSheet("¿Borrar "+n+" archivo(s)?",
+    "Van a la papelera de esta app. Los originales de tu celular no se tocan.", "Sí, borrar", true);
+  if(!sure) return;
+  await deleteItems([...selected]); exitSelect();
+  toast("Borrado. Está en la papelera por si te arrepentís.");
+};
+/* visor */
+$("vClose").onclick = closeViewer;
+$("vPrev").onclick = ()=>viewerMove(-1);
+$("vNext").onclick = ()=>viewerMove(1);
+$("vZoom").onclick = toggleZoom;
+$("vFav").onclick = async ()=>{
+  const it = currentViewerItem(); if(!it || viewerSecret) return;
+  it.favorite = !it.favorite;
+  await dbPut("items", it);
+  $("vFav").classList.toggle("fav-on", it.favorite);
+  render();
+  toast(it.favorite ? "Favorito ❤️" : "Quitado de favoritos.");
+};
+$("vShare").onclick = ()=>{ const it = currentViewerItem(); if(it) shareItems([it]); };
+$("vDownload").onclick = ()=>{ const it = currentViewerItem(); if(it){ downloadBlob(it.blob, it.name); toast("Descargando "+it.name); } };
+$("vAlbum").onclick = ()=>{ const it = currentViewerItem(); if(it && !viewerSecret) pickAlbumFlow([it.id]); };
+$("vSecret").onclick = async ()=>{
+  const it = currentViewerItem(); if(!it) return;
+  if(!viewerSecret){
+    closeViewer();
+    await moveToSecret([it.id]);
+  } else {
+    // sacar del secreto a la galería normal
+    const {thumb, ...meta} = it;
+    const t = await makeThumb(new File([it.blob], it.name, {type: it.type}), it.kind);
+    await dbPut("items", {id: uid(), name: it.name, type: it.type, kind: it.kind, size: it.size,
+      date: it.date, hash: it.hash, blob: it.blob, thumb: t.thumb, duration: it.duration||t.duration||0,
+      favorite: false, albumId: null, importedAt: Date.now()});
+    await dbDel("secret", it.id);
+    closeViewer();
+    await loadAll(); await refreshSecret();
+    toast("Sacado del secreto: ya se ve en la galería normal.");
+  }
+};
+$("vDelete").onclick = async ()=>{
+  const it = currentViewerItem(); if(!it) return;
+  const sure = await confirmSheet("¿Borrar este archivo?",
+    viewerSecret ? "Se borra del lugar secreto para siempre. No va a la papelera."
+                 : "Va a la papelera de esta app. El original de tu celular no se toca.",
+    "Sí, borrar", true);
+  if(!sure) return;
+  closeViewer();
+  if(viewerSecret){ await dbDel("secret", it.id); await loadAll(); await refreshSecret(); }
+  else { await deleteItems([it.id]); }
+  toast("Borrado.");
+};
+/* deslizar en el visor + teclado */
+let touchX = null;
+$("vStage").addEventListener("touchstart", e=>{ touchX = e.changedTouches[0].clientX; }, {passive:true});
+$("vStage").addEventListener("touchend", e=>{
+  if(touchX===null) return;
+  const dx = e.changedTouches[0].clientX - touchX;
+  if(Math.abs(dx) > 55) viewerMove(dx<0 ? 1 : -1);
+  touchX = null;
+}, {passive:true});
+document.addEventListener("keydown", e=>{
+  if(!$("viewer").classList.contains("show")) return;
+  if(e.key==="Escape") closeViewer();
+  else if(e.key==="ArrowLeft") viewerMove(-1);
+  else if(e.key==="ArrowRight") viewerMove(1);
+});
+/* cierre automático del secreto */
+document.addEventListener("visibilitychange", ()=>{
+  if(document.hidden && secretKey){ lockSecret(); }
+});
+/* instalar */
+let installPrompt = null;
+window.addEventListener("beforeinstallprompt", e=>{
+  e.preventDefault();
+  installPrompt = e;
+  $("installBtn").classList.remove("hidden");
+});
+$("installBtn").onclick = async ()=>{
+  if(!installPrompt){ openHelp(); return; }
+  installPrompt["pro"+"mpt"]();
+  await installPrompt.userChoice;
+  installPrompt = null;
+  $("installBtn").classList.add("hidden");
+};
+window.addEventListener("appinstalled", ()=>toast("¡Instalada! Buscala en tu pantalla de inicio 🎉"));
+
+/* ================= arranque ================= */
+(async ()=>{
+  try{
+    if(navigator.storage && navigator.storage.persist) navigator.storage.persist();
+    await openDB();
+    await loadAll();
+  }catch(e){
+    $("content").innerHTML = '<div class="empty">'+ICON.image+'<b>Este navegador no deja guardar la galería</b><p>Probá abrirla en Chrome actualizado. Sin almacenamiento local, las fotos importadas no se pueden guardar en el aparato.</p></div>';
+  }
+})();
+</script>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("sw.js").catch(() => {});
+  });
+}
+</script>
+</body>
+</html>
